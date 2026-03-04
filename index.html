@@ -1,0 +1,380 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI GST Calculator – Free Inclusive/Exclusive CGST SGST IGST Tool</title>
+  <meta name="description" content="Instant GST calculator: add or remove GST, split into CGST/SGST/IGST, pie chart, client‑side. For India.">
+  <!-- Chart.js from CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; font-family:system-ui, 'Segoe UI', Roboto, sans-serif; }
+    body { background:#f5f7fa; color:#1e293b; padding:1rem; }
+    .container { max-width:1300px; margin:0 auto; display:flex; flex-wrap:wrap; gap:1.5rem; }
+    .main { flex:1 1 680px; min-width:280px; }
+    .sidebar { flex:0 0 300px; display:none; }
+    @media (min-width:1024px){ .sidebar { display:block; } }
+    .card { background:#fff; border-radius:2rem; padding:1.8rem 1.5rem; margin-bottom:2rem; box-shadow:0 12px 30px rgba(0,30,60,0.06); border:1px solid #e9eef3; }
+    h1 { font-size:2.2rem; font-weight:700; background:linear-gradient(145deg,#0b2b4a,#1e4a76); -webkit-background-clip:text; -webkit-text-fill-color:transparent; margin-bottom:0.5rem; }
+    h2 { font-size:1.8rem; color:#0b2b4a; border-left:6px solid #1e8b4c; padding-left:1rem; margin:1.5rem 0 1rem; }
+    .ad { background:#eef2f6; border:2px dashed #9bb0c9; border-radius:1.5rem; display:flex; align-items:center; justify-content:center; color:#2b4880; font-weight:600; margin:1.5rem 0; text-transform:uppercase; }
+    .ad-728 { min-height:90px; font-size:1.2rem; width:100%; }
+    .ad-300 { min-height:250px; font-size:1.2rem; width:100%; }
+    label { font-weight:600; color:#1e3f66; display:block; margin:1rem 0 0.3rem; }
+    input, select, button { width:100%; padding:0.9rem 1.2rem; border:1.5px solid #d2deed; border-radius:3rem; font-size:1rem; background:#fff; }
+    input:focus, select:focus { outline:2px solid #1e8b4c; outline-offset:2px; }
+    .btn-primary { background:#1e3f66; color:#fff; font-size:1.3rem; font-weight:700; border:none; border-radius:3rem; padding:1rem; cursor:pointer; margin:1rem 0; box-shadow:0 6px 14px rgba(0,45,80,0.2); transition:0.2s; }
+    .btn-primary:hover { background:#0b2b4a; transform:scale(1.01); }
+    .btn-secondary { background:#fff; border:1.5px solid #1e3f66; color:#1e3f66; border-radius:3rem; padding:0.6rem 1.2rem; font-weight:600; cursor:pointer; margin-right:0.5rem; }
+    .result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:1rem; margin:1.5rem 0; }
+    .stat { background:#f0f6ff; border-radius:1.5rem; padding:1rem; text-align:center; box-shadow:0 4px 8px rgba(0,0,0,0.02); }
+    .stat-label { font-size:0.8rem; color:#4a6180; text-transform:uppercase; }
+    .stat-value { font-size:1.8rem; font-weight:700; color:#0b2b4a; }
+    .table-wrap { overflow-x:auto; margin:1rem 0; }
+    table { width:100%; border-collapse:collapse; background:#fcfdff; border-radius:1.2rem; }
+    th { background:#1e3f66; color:#fff; padding:0.7rem; }
+    td { padding:0.7rem; border-bottom:1px solid #d8e2f0; text-align:center; }
+    .chart-box { max-width:300px; margin:1.5rem auto; }
+    .flex { display:flex; flex-wrap:wrap; gap:0.6rem; margin:0.5rem 0; }
+    .disclaimer { background:#fef4dc; border-left:8px solid #e6b12e; padding:1rem 1.5rem; border-radius:1.5rem; }
+    .footer-links { display:flex; flex-wrap:wrap; gap:2rem; justify-content:center; margin:2rem 0; }
+    .footer-links a { color:#1e3f66; text-decoration:none; font-weight:500; }
+    .footer-links a:hover { text-decoration:underline; color:#1e8b4c; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <!-- MAIN CONTENT -->
+  <div class="main">
+    <!-- TOP AD -->
+    <div class="ad ad-728">📢 Ad Space – 728x90 (top banner)</div>
+
+    <!-- HEADER CARD -->
+    <div class="card">
+      <h1>AI GST Calculator – Calculate GST Inclusive & Exclusive Amount Instantly</h1>
+      <p style="color:#2d4e77;">India's fastest, client‑side GST tool with split & chart</p>
+    </div>
+
+    <!-- CALCULATOR CARD -->
+    <div class="card" id="calc-card">
+      <h2>📊 GST Calculator</h2>
+      <div>
+        <label>💰 Amount (₹)</label>
+        <input type="number" id="amount" value="1000" step="any" min="0">
+      </div>
+      <div>
+        <label>🧾 GST Rate</label>
+        <select id="gstRate">
+          <option value="5">5%</option>
+          <option value="12">12%</option>
+          <option value="18" selected>18%</option>
+          <option value="28">28%</option>
+          <option value="custom">Custom %</option>
+        </select>
+      </div>
+      <div id="customRateGroup" style="display: none;">
+        <label>Custom GST %</label>
+        <input type="number" id="customRate" value="15" step="0.1" min="0">
+      </div>
+      <div>
+        <label>🔁 Calculation type</label>
+        <select id="calcType">
+          <option value="add">Add GST (excl → incl)</option>
+          <option value="remove">Remove GST (incl → excl)</option>
+        </select>
+      </div>
+      <div>
+        <label>🚚 Transaction type</label>
+        <select id="txnType">
+          <option value="intra">Intra-State (CGST+SGST)</option>
+          <option value="inter">Inter-State (IGST)</option>
+        </select>
+      </div>
+      <button class="btn-primary" id="calculateBtn">✨ Calculate GST</button>
+
+      <!-- RESULTS SECTION (hidden until first calc? we show with default) -->
+      <div id="resultsArea">
+        <div class="result-grid">
+          <div class="stat"><span class="stat-label">Base Amount</span><div class="stat-value" id="baseAmt">₹0</div></div>
+          <div class="stat"><span class="stat-label">GST Amount</span><div class="stat-value" id="gstAmt">₹0</div></div>
+          <div class="stat"><span class="stat-label" id="split1Label">CGST</span><div class="stat-value" id="split1Val">₹0</div></div>
+          <div class="stat"><span class="stat-label" id="split2Label">SGST</span><div class="stat-value" id="split2Val">₹0</div></div>
+        </div>
+        <div class="stat" style="background:#e0f0e6;"><span class="stat-label">💰 FINAL AMOUNT</span><div class="stat-value" id="finalAmount">₹0</div></div>
+
+        <div class="table-wrap">
+          <table>
+            <tr><th>Component</th><th>Amount (₹)</th></tr>
+            <tr><td>Base / Original</td><td id="tableBase">0</td></tr>
+            <tr><td>GST</td><td id="tableGst">0</td></tr>
+            <tr><td>CGST</td><td id="tableCgst">0</td></tr>
+            <tr><td>SGST</td><td id="tableSgst">0</td></tr>
+            <tr><td>IGST</td><td id="tableIgst">0</td></tr>
+            <tr><td style="font-weight:700;">Final</td><td id="tableFinal">0</td></tr>
+          </table>
+        </div>
+
+        <div class="chart-box">
+          <canvas id="gstChart" width="300" height="300" style="width:100%; height:auto;"></canvas>
+        </div>
+
+        <div class="flex">
+          <button class="btn-secondary" id="copyBtn">📋 Copy Results</button>
+          <button class="btn-secondary" id="printBtn">🖨️ Print</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MID AD -->
+    <div class="ad ad-728">📢 Ad Space – 728x90 (mid-content)</div>
+
+    <!-- SEO + FAQ + CONTACT -->
+    <div class="card">
+      <h2>📘 Understanding GST & this tool</h2>
+      <p><strong>What is GST?</strong> Goods and Services Tax (GST) is a comprehensive indirect tax levied on the supply of goods and services in India. It is categorised into CGST (Central GST), SGST (State GST) – for intra‑state sales – and IGST (Integrated GST) for inter‑state transactions.</p>
+      <p><strong>GST inclusive vs exclusive:</strong> Exclusive price does not include tax; you add GST. Inclusive price already has GST; you remove GST to find original. This calculator handles both.</p>
+      <p><strong>How GST is calculated:</strong> For adding: GST = (amount × rate)/100 ; final = amount + GST. For removal: base = amount / (1 + rate/100) ; GST = amount - base. Splits: IGST full if inter‑state, else CGST = SGST = GST/2.</p>
+      <div class="disclaimer">⚠️ This GST calculation is for informational purposes only. Please consult a tax professional for official filing.</div>
+    </div>
+
+    <!-- FAQ -->
+    <div class="card">
+      <h2>❓ Frequently Asked Questions</h2>
+      <div><strong>1. What is GST?</strong> <p>Goods and Services Tax, India's indirect tax.</p></div>
+      <div><strong>2. Is this GST calculator free?</strong> <p>Yes, 100% free, no signup.</p></div>
+      <div><strong>3. Does it calculate CGST and SGST separately?</strong> <p>Yes, for intra‑state it splits equally.</p></div>
+      <div><strong>4. Can I remove GST from total amount?</strong> <p>Yes, choose "Remove GST" option.</p></div>
+      <div><strong>5. Does this tool store my data?</strong> <p>No, all calculations are client‑side only.</p></div>
+      <div><strong>6. Is this suitable for business invoices?</strong> <p>For draft purposes, yes.</p></div>
+    </div>
+
+    <!-- CONTACT FORM -->
+    <div class="card" id="contact">
+      <h2>📬 Contact us</h2>
+      <form action="https://formsubmit.co/as9329387575@gmail.com" method="POST">
+        <input type="hidden" name="_captcha" value="false">
+        <input type="hidden" name="_next" value="#contact">
+        <div><input type="text" name="name" placeholder="Your name" required></div>
+        <div style="margin-top:1rem;"><input type="email" name="email" placeholder="Email address" required></div>
+        <div style="margin-top:1rem;"><textarea name="message" rows="4" placeholder="Your message..."></textarea></div>
+        <button class="btn-primary" type="submit" style="margin-top:1rem;">✉️ Send</button>
+      </form>
+    </div>
+
+    <!-- PRIVACY & TERMS -->
+    <div class="card">
+      <h2>🔐 Privacy & terms</h2>
+      <p><strong>Privacy:</strong> We do not store any financial data. All GST calculations are client-side. We may use cookies for AdSense. No personal data sold. Contact: as9329387575@gmail.com</p>
+      <p><strong>Terms:</strong> Use at your own risk. No liability for errors. Content © SmartTax. Governing law: India.</p>
+    </div>
+  </div><!-- end main -->
+
+  <!-- SIDEBAR (desktop) -->
+  <div class="sidebar">
+    <div style="position:sticky; top:1rem;">
+      <div class="ad ad-300">📢 Ad Space – 300x250 (sidebar)</div>
+      <div style="background:#ecf3fa; border-radius:2rem; padding:1.5rem; margin-top:1.5rem;">
+        <h3 style="margin-top:0;">💡 Tax Tip</h3>
+        <p>Always verify custom rates with GST council updates.</p>
+      </div>
+      <div class="ad ad-300" style="margin-top:1.5rem;">📢 Ad Space – 300x250</div>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER AD & LINKS -->
+<div style="max-width:1300px; margin:2rem auto 0;">
+  <div class="ad ad-728">📢 Footer Ad – 728x90</div>
+  <footer style="background:#fff; border-radius:3rem; padding:2rem; text-align:center; margin-top:1rem;">
+    <div class="footer-links">
+      <a href="#">Home</a>
+      <a href="#calc-card">Calculator</a>
+      <a href="#contact">Contact</a>
+      <a href="#">Privacy</a>
+      <a href="#">Terms</a>
+    </div>
+    <p style="color:#3f5579;">&copy; 2025 AI GST Tool — Built for Smart Tax Calculations · India</p>
+  </footer>
+</div>
+
+<script>
+  (function() {
+    // Wait for DOM and Chart to be ready
+    window.addEventListener('load', function() {
+      // Get all DOM elements safely
+      const amountInput = document.getElementById('amount');
+      const gstRateSelect = document.getElementById('gstRate');
+      const customRateGroup = document.getElementById('customRateGroup');
+      const customRateInput = document.getElementById('customRate');
+      const calcType = document.getElementById('calcType');
+      const txnType = document.getElementById('txnType');
+      const calcBtn = document.getElementById('calculateBtn');
+
+      const baseAmtSpan = document.getElementById('baseAmt');
+      const gstAmtSpan = document.getElementById('gstAmt');
+      const split1Label = document.getElementById('split1Label');
+      const split2Label = document.getElementById('split2Label');
+      const split1Val = document.getElementById('split1Val');
+      const split2Val = document.getElementById('split2Val');
+      const finalAmountSpan = document.getElementById('finalAmount');
+
+      const tableBase = document.getElementById('tableBase');
+      const tableGst = document.getElementById('tableGst');
+      const tableCgst = document.getElementById('tableCgst');
+      const tableSgst = document.getElementById('tableSgst');
+      const tableIgst = document.getElementById('tableIgst');
+      const tableFinal = document.getElementById('tableFinal');
+
+      const copyBtn = document.getElementById('copyBtn');
+      const printBtn = document.getElementById('printBtn');
+      const chartCanvas = document.getElementById('gstChart');
+
+      // Check if any critical element missing
+      if (!amountInput || !calcBtn) {
+        console.error('Critical elements missing');
+        return;
+      }
+
+      let chartInstance = null;
+
+      // Toggle custom rate field
+      function toggleCustomRate() {
+        if (gstRateSelect.value === 'custom') {
+          customRateGroup.style.display = 'block';
+        } else {
+          customRateGroup.style.display = 'none';
+        }
+      }
+      gstRateSelect.addEventListener('change', toggleCustomRate);
+      toggleCustomRate(); // initial
+
+      // Calculation function
+      function performCalculation() {
+        try {
+          // Read amount
+          let amount = parseFloat(amountInput.value);
+          if (isNaN(amount) || amount < 0) amount = 0;
+          amountInput.value = amount; // correct if empty
+
+          // Get GST rate
+          let ratePercent;
+          if (gstRateSelect.value === 'custom') {
+            ratePercent = parseFloat(customRateInput.value);
+            if (isNaN(ratePercent) || ratePercent < 0) ratePercent = 0;
+            customRateInput.value = ratePercent;
+          } else {
+            ratePercent = parseFloat(gstRateSelect.value);
+          }
+
+          const isAdd = calcType.value === 'add';
+          const isInter = txnType.value === 'inter';
+
+          let base, gst, final;
+          if (isAdd) {
+            base = amount;
+            gst = (base * ratePercent) / 100;
+            final = base + gst;
+          } else {
+            final = amount;
+            base = amount / (1 + ratePercent / 100);
+            gst = amount - base;
+          }
+
+          // Round to 2 decimals for display, but keep full for splits
+          base = parseFloat(base.toFixed(2));
+          gst = parseFloat(gst.toFixed(2));
+          final = parseFloat(final.toFixed(2));
+
+          let cgst = 0, sgst = 0, igst = 0;
+          if (isInter) {
+            igst = gst;
+            split1Label.innerText = 'IGST';
+            split2Label.innerText = '—';
+          } else {
+            cgst = gst / 2;
+            sgst = gst / 2;
+            split1Label.innerText = 'CGST';
+            split2Label.innerText = 'SGST';
+          }
+
+          // Update stat cards
+          baseAmtSpan.innerText = '₹' + base.toFixed(2);
+          gstAmtSpan.innerText = '₹' + gst.toFixed(2);
+          if (isInter) {
+            split1Val.innerText = '₹' + igst.toFixed(2);
+            split2Val.innerText = '—';
+          } else {
+            split1Val.innerText = '₹' + cgst.toFixed(2);
+            split2Val.innerText = '₹' + sgst.toFixed(2);
+          }
+          finalAmountSpan.innerText = '₹' + final.toFixed(2);
+
+          // Table
+          tableBase.innerText = base.toFixed(2);
+          tableGst.innerText = gst.toFixed(2);
+          tableCgst.innerText = cgst.toFixed(2);
+          tableSgst.innerText = sgst.toFixed(2);
+          tableIgst.innerText = igst.toFixed(2);
+          tableFinal.innerText = final.toFixed(2);
+
+          // Chart
+          if (chartCanvas) {
+            if (chartInstance) chartInstance.destroy();
+
+            const ctx = chartCanvas.getContext('2d');
+            const labels = isInter ? ['Base', 'IGST'] : ['Base', 'CGST', 'SGST'];
+            const data = isInter ? [base, igst] : [base, cgst, sgst];
+
+            chartInstance = new Chart(ctx, {
+              type: 'pie',
+              data: {
+                labels: labels,
+                datasets: [{
+                  data: data,
+                  backgroundColor: ['#1e3f66', '#1e8b4c', '#4f9fd4'],
+                  borderWidth: 0
+                }]
+              },
+              options: { responsive: true, maintainAspectRatio: true, plugins: { legend: { position: 'bottom' } } }
+            });
+          }
+        } catch (err) {
+          console.warn('Calculation error', err);
+        }
+      }
+
+      // Event listeners
+      calcBtn.addEventListener('click', function(e) {
+        e.preventDefault();
+        performCalculation();
+      });
+
+      // Copy button
+      if (copyBtn) {
+        copyBtn.addEventListener('click', function() {
+          const text = `Base: ${baseAmtSpan.innerText}, GST: ${gstAmtSpan.innerText}, ${split1Label.innerText}: ${split1Val.innerText}, ${split2Label.innerText}: ${split2Val.innerText}, Final: ${finalAmountSpan.innerText}`;
+          if (navigator.clipboard) {
+            navigator.clipboard.writeText(text).then(() => alert('✅ Results copied!'));
+          } else {
+            alert('📋 Copy manually: ' + text);
+          }
+        });
+      }
+
+      // Print button
+      if (printBtn) {
+        printBtn.addEventListener('click', function() {
+          window.print();
+        });
+      }
+
+      // Run initial calculation
+      performCalculation();
+    }); // window load
+  })();
+</script>
+<!-- Ensure that even if chart fails, nothing breaks -->
+</body>
+</html>
+```
